@@ -1,48 +1,44 @@
 import java.awt.*;
 
-public class MapGenerator
-{
+public class MapGenerator {
+    private static final int MAP_WIDTH_RATIO = 540;
+    private static final int MAP_HEIGHT_RATIO = 150;
+    private static final int BRICK_X_OFFSET = 80;
+    private static final int BRICK_Y_OFFSET = 50;
+    private static final int BRICK_BORDER_THICKNESS = 3;
+
     public int map[][];
     public int brickWidth;
     public int brickHeight;
 
-    public MapGenerator (int row, int col)
-    {
+    public MapGenerator(int row, int col) {
         map = new int[row][col];
-        for(int i = 0; i<map.length; i++)
-        {
-            for(int j =0; j<map[0].length; j++)
-            {
+        for (int i = 0; i < map.length; i++) {
+            for (int j = 0; j < map[0].length; j++) {
                 map[i][j] = 1;
             }
         }
 
-        brickWidth = 540/col;
-        brickHeight = 150/row;
+        brickWidth = MAP_WIDTH_RATIO / col;
+        brickHeight = MAP_HEIGHT_RATIO / row;
     }
 
-    public void draw(Graphics2D g)
-    {
-        for(int i = 0; i<map.length; i++)
-        {
-            for(int j =0; j<map[0].length; j++)
-            {
-                if(map[i][j] > 0)
-                {
+    public void draw(Graphics2D g) {
+        for (int i = 0; i < map.length; i++) {
+            for (int j = 0; j < map[0].length; j++) {
+                if (map[i][j] > 0) {
                     g.setColor(Color.white);
-                    g.fillRect(j * brickWidth + 80, i * brickHeight + 50, brickWidth, brickHeight);
+                    g.fillRect(j * brickWidth + BRICK_X_OFFSET, i * brickHeight + BRICK_Y_OFFSET, brickWidth, brickHeight);
 
-                    // this is just to show separate brick, game can still run without it
-                    g.setStroke(new BasicStroke(3));
+                    g.setStroke(new BasicStroke(BRICK_BORDER_THICKNESS));
                     g.setColor(Color.black);
-                    g.drawRect(j * brickWidth + 80, i * brickHeight + 50, brickWidth, brickHeight);
+                    g.drawRect(j * brickWidth + BRICK_X_OFFSET, i * brickHeight + BRICK_Y_OFFSET, brickWidth, brickHeight);
                 }
             }
         }
     }
 
-    public void setBrickValue(int value, int row, int col)
-    {
+    public void setBrickValue(int value, int row, int col) {
         map[row][col] = value;
     }
 }

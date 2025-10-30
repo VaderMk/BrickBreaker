@@ -2,206 +2,207 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
-public class Gameplay extends JPanel implements KeyListener, ActionListener
-{
+public class Gameplay extends JPanel implements KeyListener, ActionListener {
+    private static final int FRAME_WIDTH = 692;
+    private static final int FRAME_HEIGHT = 592;
+    private static final int BORDER_THICKNESS = 3;
+    private static final int PADDLE_START_X = 310;
+    private static final int PADDLE_Y = 550;
+    private static final int PADDLE_WIDTH = 100;
+    private static final int PADDLE_HEIGHT = 8;
+    private static final int BALL_START_X = 120;
+    private static final int BALL_START_Y = 350;
+    private static final int BALL_DIAMETER = 20;
+    private static final int BALL_START_DIR_X = -1;
+    private static final int BALL_START_DIR_Y = -2;
+    private static final int INITIAL_DELAY = 8;
+    private static final int INITIAL_BRICK_ROWS = 4;
+    private static final int INITIAL_BRICK_COLS = 12;
+    private static final int FONT_SIZE_SCORE = 25;
+    private static final int FONT_SIZE_MSG = 30;
+    private static final int FONT_SIZE_RESTART = 20;
+    private static final int SCORE_X = 590;
+    private static final int SCORE_Y = 30;
+    private static final int MSG_X = 260;
+    private static final int MSG_Y = 300;
+    private static final int RESTART_MSG_X = 230;
+    private static final int RESTART_MSG_Y = 350;
+    private static final int GAME_OVER_MSG_X = 190;
+    private static final int PLAYER_MIN_X = 10;
+    private static final int PLAYER_MAX_X = 600;
+    private static final int PLAYER_MOVE = 20;
+    private static final int BALL_MAX_Y = 570;
+    private static final int BALL_MAX_X = 670;
+    private static final int BRICK_HIT_SCORE = 5;
+
     private boolean play = false;
     private int score = 0;
-
-    private int totalBricks = 48;
-
+    private int totalBricks = INITIAL_BRICK_ROWS * INITIAL_BRICK_COLS;
     private Timer timer;
-    private int delay=8;
-
-    private int playerX = 310;
-
-    private int ballposX = 120;
-    private int ballposY = 350;
-    private int ballXdir = -1;
-    private int ballYdir = -2;
-
+    private final int delay = INITIAL_DELAY;
+    private int playerX = PADDLE_START_X;
+    private int ballposX = BALL_START_X;
+    private int ballposY = BALL_START_Y;
+    private int ballXdir = BALL_START_DIR_X;
+    private int ballYdir = BALL_START_DIR_Y;
     private MapGenerator map;
 
-    public Gameplay()
-    {
-        map = new MapGenerator(4, 12);
+    public Gameplay() {
+        map = new MapGenerator(INITIAL_BRICK_ROWS, INITIAL_BRICK_COLS);
         addKeyListener(this);
         setFocusable(true);
         setFocusTraversalKeysEnabled(false);
-        timer=new Timer(delay,this);
+        timer = new Timer(delay, this);
         timer.start();
     }
 
-    public void paint(Graphics g)
-    {
+    public void paint(Graphics g) {
         // background
         g.setColor(Color.black);
-        g.fillRect(1, 1, 692, 592);
+        g.fillRect(1, 1, FRAME_WIDTH, FRAME_HEIGHT);
 
         // drawing map
         map.draw((Graphics2D) g);
 
         // borders
         g.setColor(Color.yellow);
-        g.fillRect(0, 0, 3, 592);
-        g.fillRect(0, 0, 692, 3);
-        g.fillRect(691, 0, 3, 592);
+        g.fillRect(0, 0, BORDER_THICKNESS, FRAME_HEIGHT);
+        g.fillRect(0, 0, FRAME_WIDTH, BORDER_THICKNESS);
+        g.fillRect(FRAME_WIDTH - 1, 0, BORDER_THICKNESS, FRAME_HEIGHT);
 
         // the scores
         g.setColor(Color.white);
-        g.setFont(new Font("serif",Font.BOLD, 25));
-        g.drawString(""+score, 590,30);
+        g.setFont(new Font("serif", Font.BOLD, FONT_SIZE_SCORE));
+        g.drawString("" + score, SCORE_X, SCORE_Y);
 
         // the paddle
         g.setColor(Color.green);
-        g.fillRect(playerX, 550, 100, 8);
+        g.fillRect(playerX, PADDLE_Y, PADDLE_WIDTH, PADDLE_HEIGHT);
 
         // the ball
         g.setColor(Color.yellow);
-        g.fillOval(ballposX, ballposY, 20, 20);
+        g.fillOval(ballposX, ballposY, BALL_DIAMETER, BALL_DIAMETER);
 
         // when you won the game
-        if(totalBricks <= 0)
-        {
+        if (totalBricks <= 0) {
             play = false;
             ballXdir = 0;
             ballYdir = 0;
             g.setColor(Color.RED);
-            g.setFont(new Font("serif",Font.BOLD, 30));
-            g.drawString("You Won", 260,300);
+            g.setFont(new Font("serif", Font.BOLD, FONT_SIZE_MSG));
+            g.drawString("You Won", MSG_X, MSG_Y);
 
             g.setColor(Color.RED);
-            g.setFont(new Font("serif",Font.BOLD, 20));
-            g.drawString("Press (Enter) to Restart", 230,350);
+            g.setFont(new Font("serif", Font.BOLD, FONT_SIZE_RESTART));
+            g.drawString("Press (Enter) to Restart", RESTART_MSG_X, RESTART_MSG_Y);
         }
 
         // when you lose the game
-        if(ballposY > 570)
-        {
+        if (ballposY > BALL_MAX_Y) {
             play = false;
             ballXdir = 0;
             ballYdir = 0;
             g.setColor(Color.RED);
-            g.setFont(new Font("serif",Font.BOLD, 30));
-            g.drawString("Game Over, Scores: "+score, 190,300);
+            g.setFont(new Font("serif", Font.BOLD, FONT_SIZE_MSG));
+            g.drawString("Game Over, Scores: " + score, GAME_OVER_MSG_X, MSG_Y);
 
             g.setColor(Color.RED);
-            g.setFont(new Font("serif",Font.BOLD, 20));
-            g.drawString("Press (Enter) to Restart", 230,350);
+            g.setFont(new Font("serif", Font.BOLD, FONT_SIZE_RESTART));
+            g.drawString("Press (Enter) to Restart", RESTART_MSG_X, RESTART_MSG_Y);
         }
-
-        g.dispose();
     }
 
-    public void keyPressed(KeyEvent e)
-    {
-        if (e.getKeyCode() == KeyEvent.VK_RIGHT)
-        {
-            if(playerX >= 600)
-            {
-                playerX = 600;
-            }
-            else
-            {
+    public void keyPressed(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.VK_RIGHT) {
+            if (playerX >= PLAYER_MAX_X) {
+                playerX = PLAYER_MAX_X;
+            } else {
                 moveRight();
             }
         }
 
-        if (e.getKeyCode() == KeyEvent.VK_LEFT)
-        {
-            if(playerX < 10)
-            {
-                playerX = 10;
-            }
-            else
-            {
+        if (e.getKeyCode() == KeyEvent.VK_LEFT) {
+            if (playerX < PLAYER_MIN_X) {
+                playerX = PLAYER_MIN_X;
+            } else {
                 moveLeft();
             }
         }
-        if (e.getKeyCode() == KeyEvent.VK_ENTER)
-        {
-            if(!play)
-            {
+        if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+            if (!play) {
                 play = true;
-                ballposX = 120;
-                ballposY = 350;
-                ballXdir = -1;
-                ballYdir = -2;
-                playerX = 310;
+                ballposX = BALL_START_X;
+                ballposY = BALL_START_Y;
+                ballXdir = BALL_START_DIR_X;
+                ballYdir = BALL_START_DIR_Y;
+                playerX = PADDLE_START_X;
                 score = 0;
-                totalBricks = 21;
-                map = new MapGenerator(3, 7);
+                totalBricks = INITIAL_BRICK_ROWS * INITIAL_BRICK_COLS;
+                map = new MapGenerator(INITIAL_BRICK_ROWS, INITIAL_BRICK_COLS);
 
                 repaint();
             }
         }
     }
 
-    public void keyReleased(KeyEvent e) {}
-    public void keyTyped(KeyEvent e) {}
-
-    public void moveRight()
-    {
-        play = true;
-        playerX+=20;
+    public void keyReleased(KeyEvent e) {
     }
 
-    public void moveLeft()
-    {
-        play = true;
-        playerX-=20;
+    public void keyTyped(KeyEvent e) {
     }
 
-    public void actionPerformed(ActionEvent e)
-    {
+    public void moveRight() {
+        play = true;
+        playerX += PLAYER_MOVE;
+    }
+
+    public void moveLeft() {
+        play = true;
+        playerX -= PLAYER_MOVE;
+    }
+
+    public void actionPerformed(ActionEvent e) {
         timer.start();
-        if(play)
-        {
-            if(new Rectangle(ballposX, ballposY, 20, 20).intersects(new Rectangle(playerX, 550, 30, 8)))
-            {
+        if (play) {
+            Rectangle ballRect = new Rectangle(ballposX, ballposY, BALL_DIAMETER, BALL_DIAMETER);
+            Rectangle paddleRect = new Rectangle(playerX, PADDLE_Y, PADDLE_WIDTH, PADDLE_HEIGHT);
+
+            if (ballRect.intersects(paddleRect)) {
                 ballYdir = -ballYdir;
-                ballXdir = -2;
-            }
-            else if(new Rectangle(ballposX, ballposY, 20, 20).intersects(new Rectangle(playerX + 70, 550, 30, 8)))
-            {
-                ballYdir = -ballYdir;
-                ballXdir = ballXdir + 1;
-            }
-            else if(new Rectangle(ballposX, ballposY, 20, 20).intersects(new Rectangle(playerX + 30, 550, 40, 8)))
-            {
-                ballYdir = -ballYdir;
+                if (ballposX < playerX + PADDLE_WIDTH / 3) {
+                    ballXdir = -2;
+                } else if (ballposX > playerX + PADDLE_WIDTH * 2 / 3) {
+                    ballXdir = 2;
+                } else {
+                    ballXdir = 0;
+                }
             }
 
             // check map collision with the ball
-            A: for(int i = 0; i<map.map.length; i++)
-            {
-                for(int j =0; j<map.map[0].length; j++)
-                {
-                    if(map.map[i][j] > 0)
-                    {
-                        //scores++;
+            A:
+            for (int i = 0; i < map.map.length; i++) {
+                for (int j = 0; j < map.map[0].length; j++) {
+                    if (map.map[i][j] > 0) {
                         int brickX = j * map.brickWidth + 80;
                         int brickY = i * map.brickHeight + 50;
                         int brickWidth = map.brickWidth;
                         int brickHeight = map.brickHeight;
 
                         Rectangle rect = new Rectangle(brickX, brickY, brickWidth, brickHeight);
-                        Rectangle ballRect = new Rectangle(ballposX, ballposY, 20, 20);
+                        Rectangle ballRect = new Rectangle(ballposX, ballposY, BALL_DIAMETER, BALL_DIAMETER);
                         Rectangle brickRect = rect;
 
-                        if(ballRect.intersects(brickRect))
-                        {
+                        if (ballRect.intersects(brickRect)) {
                             map.setBrickValue(0, i, j);
-                            score+=5;
+                            score += BRICK_HIT_SCORE;
                             totalBricks--;
 
                             // when ball hit right or left of brick
-                            if(ballposX + 19 <= brickRect.x || ballposX + 1 >= brickRect.x + brickRect.width)
-                            {
+                            if (ballposX + BALL_DIAMETER - 1 <= brickRect.x || ballposX + 1 >= brickRect.x + brickRect.width) {
                                 ballXdir = -ballXdir;
                             }
                             // when ball hits top or bottom of brick
-                            else
-                            {
+                            else {
                                 ballYdir = -ballYdir;
                             }
 
@@ -214,16 +215,13 @@ public class Gameplay extends JPanel implements KeyListener, ActionListener
             ballposX += ballXdir;
             ballposY += ballYdir;
 
-            if(ballposX < 0)
-            {
+            if (ballposX < 0) {
                 ballXdir = -ballXdir;
             }
-            if(ballposY < 0)
-            {
+            if (ballposY < 0) {
                 ballYdir = -ballYdir;
             }
-            if(ballposX > 670)
-            {
+            if (ballposX > BALL_MAX_X) {
                 ballXdir = -ballXdir;
             }
 
